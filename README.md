@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hazel Tao Photography
 
-## Getting Started
+An editorial, light-themed photography portfolio for Hazel Tao, built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Framer Motion and Lenis.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) (the dev server will automatically pick the next open port if 3000 is taken).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with Turbopack |
+| `npm run build` | Produce a production build |
+| `npm start` | Run the production build |
 
-## Learn More
+## Design system
 
-To learn more about Next.js, take a look at the following resources:
+Values are defined as Tailwind v4 theme tokens in [`app/globals.css`](app/globals.css):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Palette** — `cream` `#FAF7F2`, `cream-deep` `#F3EDE3`, `ink` `#1A1714`, `ink-soft`, `muted`, `border`, `accent` `#A8896B`, `accent-deep`, `accent-soft`.
+- **Fonts** — `Fraunces` (display serif) + `Inter` (body), loaded via `next/font/google` for zero-CLS.
+- **Motion** — shared easing `[0.22, 1, 0.36, 1]` used throughout for an editorial feel. All motion respects `prefers-reduced-motion`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+app/                  Routes (App Router)
+  layout.tsx          Root layout: fonts, smooth scroll, navbar, footer, page transition
+  page.tsx            Home
+  portfolio/          Portfolio + lightbox
+  about/              About + philosophy
+  services/           Services + process timeline
+  contact/            Contact info + form
+components/
+  layout/             Navbar, Footer, SmoothScroll, PageTransition
+  home/               Hero, FeaturedWork, CategoryStrip, TestimonialsCarousel, CTASection
+  portfolio/          CategoryFilter, MasonryGrid, Lightbox, PortfolioView
+  about/              AboutSection, PhilosophyList
+  services/           ServicesGrid, ProcessTimeline
+  contact/            ContactInfo, ContactForm
+  ui/                 FadeIn, AnimatedHeading, MagneticButton, Marquee, icons
+lib/
+  data/               photos, services, testimonials, site metadata
+  utils/cn.ts         clsx + tailwind-merge helper
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Swapping in Hazel's real work
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All placeholder imagery is wired through a single file: [`lib/data/photos.ts`](lib/data/photos.ts).
+
+1. Drop Hazel's images into `public/gallery/` (or keep them remote).
+2. Replace each entry's `src`, `width`, `height`, `alt`, and `category`.
+3. Mark a few as `featured: true` — those appear on the home page hero sections and in the first-tile position for each category strip.
+4. Update `heroImage` and `aboutPortrait` exports for the homepage hero and About page portrait.
+
+If you host the originals locally, you can remove the Unsplash entry from `next.config.ts`'s `images.remotePatterns`.
+
+## Wiring up the contact form
+
+[`components/contact/ContactForm.tsx`](components/contact/ContactForm.tsx) currently handles client-side validation and logs submissions to the console before simulating a successful send. To send real email:
+
+- **Formspree / Basin**: change the form to `method="POST"` with an `action="https://formspree.io/f/xxxxx"` attribute.
+- **Resend / Postmark via a route handler**: create `app/api/contact/route.ts`, POST the form JSON from `onSubmit`, then forward to the provider SDK.
+- **Notion / Airtable**: same as above, with the provider's REST API.
+
+The component exposes a `success` state for a graceful animated confirmation — wire any of the above in the `onSubmit` handler.
+
+## Accessibility notes
+
+- All motion short-circuits when `prefers-reduced-motion: reduce` is set.
+- Lightbox is keyboard-navigable (`Esc`, `←`, `→`) and locks body scroll while open.
+- Semantic landmarks (`<header>`, `<main>`, `<nav>`, `<footer>`) are used throughout.
+- Focus-visible rings use the accent color for clear keyboard focus.
+
+## Deployment
+
+Zero-config on Vercel — push to GitHub and import. For other hosts, `npm run build` produces a fully static export-friendly output (all current pages are statically rendered).
